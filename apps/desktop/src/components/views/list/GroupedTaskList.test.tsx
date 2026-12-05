@@ -1,7 +1,8 @@
-import { render, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Virtualizer } from '@tanstack/react-virtual';
 import type { Project, Task } from '@mindwtr/core';
+import { useUiStore } from '../../../store/ui-store';
 import { buildGroupedVirtualRows, GroupedTaskList } from './GroupedTaskSections';
 import type { TaskGroup } from './next-grouping';
 import { buildSectionDomId } from './useTaskGroupCollapse';
@@ -71,6 +72,9 @@ const renderGrouped = (collapsedGroupIds: Set<string>, virtualized: boolean) => 
 };
 
 describe('GroupedTaskList', () => {
+    afterEach(() => {
+        useUiStore.setState({ editingTaskId: null });
+    });
 
 
     it('renders the same groups, cards and section ids virtualized or not', () => {
@@ -218,5 +222,46 @@ describe('GroupedTaskList', () => {
         expect(queryAllByRole('button')).toHaveLength(0);
         expect(Array.from(container.querySelectorAll('[data-task-id]')).map((row) => row.textContent))
             .toEqual(['Water the plants', 'Sort the post']);
+    });
+
+    it('elevates and re-measures the actively edited virtual row so sibling rows cannot cover it', () => {
+        const measuredIndices: string[] = [];
+        const flatTasks = [task('t1', 'Atomic Habits'), task('t2', 'Bookclub')];
+        const virtualizer = {
+            ...fakeVirtualizer(flatTasks.length),
+            measureElement: (element: Element | null) => {
+                const index = element?.getAttribute('data-index');
+                if (index !== null && index !== undefined) measuredIndices.push(index);
+            },
+        } as unknown as Virtualizer<HTMLDivElement, Element>;
+
+        const { container } = render(
+            <GroupedTaskList
+                groups={[]}
+                tasks={flatTasks}
+                virtualRows={null}
+                virtualizer={virtualizer}
+                renderTask={(item) => <div key={item.id} data-task-id={item.id}>{item.title}</div>}
+            />,
+        );
+
+        measuredIndices.length = 0;
+        act(() => {
+            useUiStore.setState({ editingTaskId: 't1' });
+        });
+
+        const row0 = container.querySelector('[data-index="0"]') as HTMLElement;
+        const row1 = container.querySelector('[data-index="1"]') as HTMLElement;
+        expect(row0.style.zIndex).toBe('20');
+        expect(row1.style.zIndex).toBe('');
+        expect(measuredIndices).toContain('0');
+
+        measuredIndices.length = 0;
+        act(() => {
+            useUiStore.setState({ editingTaskId: null });
+        });
+
+        expect(row0.style.zIndex).toBe('');
+        expect(measuredIndices).toContain('0');
     });
 });

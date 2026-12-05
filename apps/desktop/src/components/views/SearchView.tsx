@@ -105,6 +105,7 @@ export function SearchView({ savedSearchId, onDelete }: SearchViewProps) {
         getScrollElement: () => listScrollRef.current,
         estimateSize: () => LIST_VIRTUAL_ROW_ESTIMATE,
         overscan: LIST_VIRTUAL_OVERSCAN_ROWS,
+        useAnimationFrameWithResizeObserver: true,
         getItemKey: (index) => filteredTasks[index]?.id ?? index,
     });
 

@@ -370,6 +370,7 @@ export function ContextsView({ onSelectionChange }: { onSelectionChange?: (selec
                 : LIST_VIRTUAL_ROW_ESTIMATE
         ),
         overscan: LIST_VIRTUAL_OVERSCAN_ROWS,
+        useAnimationFrameWithResizeObserver: true,
         getItemKey: (index) => {
             const row = groupedVirtualRows?.[index];
             if (!row) return sortedTasks[index]?.id ?? index;

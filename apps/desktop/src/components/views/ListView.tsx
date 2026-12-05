@@ -800,6 +800,13 @@ const ListViewContent = memo(function ListViewContent({ title, statusFilter }: L
     ), [areaById, handleOpenProject, handleReactivateProject, readOnly, settings?.theme, t]);
     const virtualRowCount = groupedVirtualRows?.length ?? filteredTasks.length;
     const shouldVirtualize = virtualRowCount > LIST_VIRTUALIZATION_THRESHOLD;
+    const getVirtualItemKey = useCallback((index: number) => {
+        const row = groupedVirtualRows?.[index];
+        if (!row) return filteredTasks[index]?.id ?? index;
+        return row.kind === 'header'
+            ? `group:${row.group.id}`
+            : `task:${row.group.id}:${row.task.id}`;
+    }, [filteredTasks, groupedVirtualRows]);
     const rowVirtualizer = useVirtualizer({
         count: shouldVirtualize ? virtualRowCount : 0,
         getScrollElement: () => listScrollRef.current,
@@ -813,14 +820,8 @@ const ListViewContent = memo(function ListViewContent({ title, statusFilter }: L
                         : LIST_VIRTUAL_ROW_ESTIMATE
         ),
         overscan: LIST_VIRTUAL_OVERSCAN_ROWS,
-        getItemKey: (index) => {
-            const row = groupedVirtualRows?.[index];
-            if (!row) return filteredTasks[index]?.id ?? index;
-            if (!row) return index;
-            return row.kind === 'header'
-                ? `group:${row.group.id}`
-                : `task:${row.group.id}:${row.task.id}`;
-        },
+        useAnimationFrameWithResizeObserver: true,
+        getItemKey: getVirtualItemKey,
     });
 
 

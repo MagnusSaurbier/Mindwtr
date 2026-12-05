@@ -332,6 +332,7 @@ function AgendaTaskList({
         getScrollElement: () => scrollElement,
         estimateSize: () => (showListDetails ? 96 : 82),
         overscan: 4,
+        useAnimationFrameWithResizeObserver: true,
         scrollMargin,
         getItemKey: (index) => tasks[index]?.id ?? index,
     });

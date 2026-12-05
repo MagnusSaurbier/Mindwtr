@@ -239,6 +239,7 @@ function ProjectTaskRows({ tasks, renderTask, scrollRef, pinnedTaskId }: Project
         getScrollElement: () => scrollRef.current,
         estimateSize: () => PROJECT_TASK_ROW_ESTIMATE,
         overscan: PROJECT_TASK_VIRTUAL_OVERSCAN,
+        useAnimationFrameWithResizeObserver: true,
         getItemKey: (index) => tasks[index]?.id ?? index,
         initialRect: { width: 0, height: PROJECT_TASK_VIRTUAL_INITIAL_HEIGHT },
         scrollMargin,

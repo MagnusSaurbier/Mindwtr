@@ -338,6 +338,7 @@ export function ArchiveView() {
                 : LIST_VIRTUAL_ROW_ESTIMATE
         ),
         overscan: LIST_VIRTUAL_OVERSCAN_ROWS,
+        useAnimationFrameWithResizeObserver: true,
         getItemKey: (index) => {
             const row = groupedVirtualRows?.[index];
             if (!row) return archivedTasks[index]?.id ?? index;

@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Virtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import type { Project, Task } from '@mindwtr/core';
 import { cn } from '../../../lib/utils';
+import { useUiStore } from '../../../store/ui-store';
 import type { TaskGroup } from './next-grouping';
 
 type GroupedTaskSectionsProps = {
@@ -227,10 +228,46 @@ export function GroupedTaskList({
     flatRowClassName = 'pb-1.5',
 }: GroupedTaskListProps) {
     const isGrouping = Boolean(virtualRows);
+    const editingTaskId = useUiStore((state) => state.editingTaskId);
+    const virtualListRef = useRef<HTMLDivElement>(null);
+    const previousEditingTaskIdRef = useRef<string | null>(editingTaskId);
+
+    useLayoutEffect(() => {
+        const previousEditingTaskId = previousEditingTaskIdRef.current;
+        previousEditingTaskIdRef.current = editingTaskId;
+        if (!virtualizer || previousEditingTaskId === editingTaskId) return;
+
+        const targetIds = new Set(
+            [previousEditingTaskId, editingTaskId].filter((id): id is string => Boolean(id)),
+        );
+        const measureTargets = () => {
+            const root = virtualListRef.current;
+            if (!root) return;
+            const rows = root.querySelectorAll<HTMLElement>('[data-index]');
+            rows.forEach((row) => {
+                const taskNode = row.querySelector<HTMLElement>('[data-task-id]');
+                const taskId = taskNode?.getAttribute('data-task-id');
+                if (taskId && targetIds.has(taskId)) {
+                    virtualizer.measureElement(row);
+                }
+            });
+        };
+
+        measureTargets();
+        const rafId = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
+            ? window.requestAnimationFrame(measureTargets)
+            : null;
+        return () => {
+            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+            }
+        };
+    }, [editingTaskId, virtualizer]);
 
     if (virtualizer) {
         return (
             <div
+                ref={virtualListRef}
                 data-testid="virtualized-task-list"
                 data-grouped={isGrouping ? 'true' : 'false'}
                 style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
@@ -276,12 +313,13 @@ export function GroupedTaskList({
                     }
                     const task = row?.kind === 'task' ? row.task : tasks[virtualRow.index];
                     if (!task) return null;
+                    const isEditingRow = editingTaskId === task.id;
                     return (
                         <div
                             key={virtualRow.key}
                             ref={virtualizer.measureElement}
                             data-index={virtualRow.index}
-                            style={rowStyle}
+                            style={isEditingRow ? { ...rowStyle, zIndex: 20 } : rowStyle}
                         >
                             <div
                                 id={row?.kind === 'task' && row.isFirst ? row.controlsId : undefined}

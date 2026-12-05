@@ -1544,6 +1544,7 @@ export const TaskItem = memo(function TaskItem({
                     "group rounded-lg hover:bg-muted/50 dark:hover:bg-muted/20 transition-colors",
                     isCondensed ? "px-2.5 py-1.5" : isCompact ? "p-2.5" : "px-3 py-3",
                     "focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary/40 focus-within:bg-primary/5",
+                    isEditing && !isModalEditor && "relative z-20 bg-card hover:bg-card dark:hover:bg-card focus-within:bg-card shadow-sm",
                     canCalendarDrag && "cursor-grab active:cursor-grabbing",
                     isSelected && "ring-2 ring-inset ring-primary/40 bg-primary/5",
                     isHighlighted && "ring-2 ring-inset ring-primary/70 bg-primary/5",

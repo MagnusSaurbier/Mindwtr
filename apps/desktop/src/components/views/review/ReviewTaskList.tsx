@@ -33,6 +33,7 @@ export function ReviewTaskList({
         getScrollElement: () => parentRef.current,
         estimateSize: () => (showListDetails ? 120 : 104),
         overscan: 6,
+        useAnimationFrameWithResizeObserver: true,
     });
 
     useEffect(() => {
